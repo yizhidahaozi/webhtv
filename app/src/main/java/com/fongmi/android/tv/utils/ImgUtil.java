@@ -51,6 +51,18 @@ public class ImgUtil {
         }
     }
 
+    /**
+     * 站点 logo 加载期间与失败时都保留品牌兜底图，避免首页左上角图标在刷新配置后消失。
+     * 默认是品牌圆形图标，加载成功才替换为站点 logo。
+     */
+    public static void logo(ImageView view, String logo, Drawable fallback) {
+        try {
+            Glide.with(view).load(UrlUtil.convert(logo)).circleCrop().override(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL).placeholder(fallback).error(fallback).into(view);
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
     public static void load(String url, CustomTarget<Bitmap> target) {
         try {
             Glide.with(App.get()).asBitmap().load(getUrl(url)).override(ResUtil.dp2px(96), ResUtil.dp2px(96)).error(R.drawable.artwork).into(target);

@@ -85,10 +85,11 @@ public final class AppBranding {
      * 只用品牌图标会让配置里自带的线路图标彻底失效。
      */
     public static void applyLogo(@NonNull ImageView view) {
-        view.setImageDrawable(logoDrawable(view.getContext()));
+        Drawable fallback = logoDrawable(view.getContext());
+        view.setImageDrawable(fallback);
         Config config = VodConfig.get().getConfig();
         String logo = config == null ? null : config.getLogo();
-        if (logo != null && !logo.trim().isEmpty()) ImgUtil.logo(view, logo);
+        if (logo != null && !logo.trim().isEmpty()) ImgUtil.logo(view, logo, fallback);
     }
 
     /**

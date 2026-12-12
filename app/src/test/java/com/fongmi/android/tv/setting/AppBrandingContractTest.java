@@ -50,10 +50,10 @@ public class AppBrandingContractTest {
         String home = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
 
         assertTrue(appBranding.contains("public static void applyLogo(@NonNull ImageView view)"));
-        assertTrue(appBranding.contains("view.setImageDrawable(logoDrawable(view.getContext()));"));
+        assertTrue(appBranding.contains("view.setImageDrawable(fallback);"));
         assertTrue(appBranding.contains("getActivityIcon(launcherIntent(context).getComponent())"));
         // 首帧落品牌图标后要让配置自带的线路 logo 覆盖上来，否则自定义线路图标失效
-        assertTrue(appBranding.contains("ImgUtil.logo(view, logo);"));
+        assertTrue(appBranding.contains("ImgUtil.logo(view, logo, fallback);"));
         assertTrue(appBranding.contains("Prefers.getPrefers().edit().putInt(ICON_KEY, normalizeIconMode(mode)).commit();"));
         assertFalse(appBranding.contains("ICON_CUSTOM"));
         assertFalse(appBranding.contains("Shortcut"));
@@ -66,6 +66,15 @@ public class AppBrandingContractTest {
         String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java");
         assertTrue(mobile.contains("AppBranding.applyLogo(mBinding.logo);"));
         assertFalse(mobile.contains("ImgUtil.logo(mBinding.logo);"));
+    }
+
+    @Test
+    public void siteLogoKeepsBrandedPlaceholderWhileLoadingAndOnFailure() throws Exception {
+        String imgUtil = read("app/src/main/java/com/fongmi/android/tv/utils/ImgUtil.java");
+
+        // 三参数重载用品牌兜底图同时作为加载占位与失败回落，避免图标在配置刷新时消失
+        assertTrue(imgUtil.contains("public static void logo(ImageView view, String logo, Drawable fallback)"));
+        assertTrue(imgUtil.contains(".placeholder(fallback).error(fallback)"));
     }
 
     @Test
