@@ -198,6 +198,7 @@ import com.fongmi.android.tv.utils.BatteryUtil;
 import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.ImgUtil;
+import com.fongmi.android.tv.utils.NavigationBar;
 import com.fongmi.android.tv.utils.EpisodeHistoryTitleResolver;
 import com.fongmi.android.tv.utils.EpisodeTitleFormatter;
 import com.fongmi.android.tv.utils.Formatters;
@@ -10366,7 +10367,7 @@ private void checkOrientation() {
         if (!isFullscreen()) refreshEpisodeLayoutAfterFullscreen();
         applyResizeMode(getScale());
         if (isFullscreen()) {
-            Util.hideSystemUI(this);
+            NavigationBar.hideStatusBarOnly(this);
             if (isVisible(mBinding.control.getRoot())) showControl();
         }
         updateDiscMenuTools();
@@ -10404,7 +10405,7 @@ private void checkOrientation() {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (isFullscreen() && hasFocus) Util.hideSystemUI(this);
+        if (isFullscreen() && hasFocus) NavigationBar.hideStatusBarOnly(this);
         updateDiscMenuTools();
     }
 
