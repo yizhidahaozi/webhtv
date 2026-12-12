@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class MobileAdRuleManageDialogTest {
@@ -49,6 +50,27 @@ public class MobileAdRuleManageDialogTest {
         assertTrue(layout.contains("app:strokeColor=\"@color/dialog_outlined_button_stroke\""));
         assertTrue(layout.contains("android:minHeight=\"64dp\""));
         assertTrue(layout.contains("android:contentDescription=\"@string/ad_rule_delete_confirm\""));
+    }
+
+    @Test
+    public void customRuleTextNeverUsesWhiteOnTheTintedDialogPanel() throws Exception {
+        String row = read("app/src/mobile/res/layout/adapter_ad_rule.xml");
+        String manage = read("app/src/mobile/res/layout/dialog_ad_rule_manage.xml");
+        String edit = read("app/src/mobile/res/layout/dialog_ad_rule_edit.xml");
+        String preview = read("app/src/mobile/res/layout/dialog_ad_rule_preview.xml");
+        String statsItem = read("app/src/mobile/res/layout/adapter_ad_stats_item.xml");
+        String log = read("app/src/mobile/res/layout/adapter_ad_block_log.xml");
+
+        for (String layout : new String[]{row, manage, edit, preview, statsItem, log}) {
+            assertFalse("rule manager text must not be white on the light dialog panel",
+                    layout.contains("android:textColor=\"@color/white")
+                            || layout.contains("android:textColorHint=\"@color/white"));
+        }
+        assertTrue("rule summary must follow the dialog on-surface role like the TV layout does",
+                row.contains("android:textColor=\"?attr/colorOnSurfaceVariant\""));
+        assertTrue("custom rule section labels must keep the readable dialog palette",
+                manage.contains("android:textColor=\"@color/dialog_outlined_button_text\"")
+                        && manage.contains("android:textColor=\"?attr/colorOnSurfaceVariant\""));
     }
 
     @Test
