@@ -11,6 +11,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.databinding.ActivityScanBinding;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.RemoteTrustDialog;
+import com.fongmi.android.tv.utils.NavigationBar;
 import com.fongmi.android.tv.utils.Util;
 import com.google.zxing.BarcodeFormat;
 import com.journeyapps.barcodescanner.BarcodeCallback;
@@ -37,7 +38,7 @@ public class ScanActivity extends BaseActivity implements BarcodeCallback {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Util.hideSystemUI(this);
+        NavigationBar.hideStatusBarOnly(this);
     }
 
     @Override
@@ -63,13 +64,13 @@ public class ScanActivity extends BaseActivity implements BarcodeCallback {
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        Util.hideSystemUI(this);
+        NavigationBar.hideStatusBarOnly(this);
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) Util.hideSystemUI(this);
+        if (hasFocus) NavigationBar.hideStatusBarOnly(this);
     }
 
     @Override
