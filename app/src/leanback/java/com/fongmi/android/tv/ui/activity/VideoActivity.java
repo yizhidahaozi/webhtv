@@ -5166,7 +5166,17 @@ private boolean runtimeSourceOnly;
             mBinding.video.setLayoutParams(mFrameParams);
         }
         restoreEmbeddedVideoLayoutAfterFullscreen();
-        getFocus1().requestFocus();
+        // 进入全屏时画面框的 foreground 被清空，selector_video 只在 state_focused 下画环。
+        // 记忆焦点若已失效、或焦点未真正变化导致 drawable state 不刷新，返回后边框会「消失」。
+        // 这里做焦点回落 + 显式刷新，并在布局 post 重设参数后再刷一次，保证边框稳定可见。
+        View focus = getFocus1();
+        if (!focus.requestFocus()) mBinding.video.requestFocus();
+        focus.refreshDrawableState();
+        mBinding.video.refreshDrawableState();
+        mBinding.video.post(() -> {
+            mBinding.video.refreshDrawableState();
+            if (getCurrentFocus() == null) getFocus1().requestFocus();
+        });
         mKeyDown.setFull(false);
         setFullscreen(false);
         mFocus2 = null;

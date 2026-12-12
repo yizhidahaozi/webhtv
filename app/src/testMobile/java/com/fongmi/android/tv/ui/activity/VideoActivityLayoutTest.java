@@ -1322,8 +1322,8 @@ public class VideoActivityLayoutTest {
         assertTrue("native detail info visibility must not control the detail action row",
                 !methodBody.contains("mBinding.actionRow.setVisibility(visibility)"));
         assertTrue(sourcePath + " is missing setOriginalEnhancedActionVisibility", visibilityMethod >= 0);
-        assertTrue("detail action row must stay hidden after the buttons were removed",
-                source.indexOf("mBinding.actionRow.setVisibility(View.GONE)", visibilityMethod) > visibilityMethod);
+        assertTrue("detail action row must follow the enhanced-detail flag (now only cast + setting)",
+                source.indexOf("mBinding.actionRow.setVisibility(hide ? View.GONE : View.VISIBLE)", visibilityMethod) > visibilityMethod);
     }
 
     @Test

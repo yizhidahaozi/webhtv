@@ -2734,7 +2734,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             restoreDefaultVideoLayout();
             restoreFlagAndEpisodeFromTmdb();
             setNativeDetailInfoVisible(true);
-            mBinding.search.setVisibility(View.VISIBLE);
+            mBinding.search.setVisibility(View.GONE);
             if (mBinding.videoShadow != null) mBinding.videoShadow.setVisibility(View.VISIBLE);
             android.util.Log.d("VideoActivity", "setDetail - 调用 showContent()");
             mBinding.progressLayout.showContent();
@@ -2907,8 +2907,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void setOriginalEnhancedActionVisibility(boolean hide) {
-        // 详情操作栏（短显/搜索/投屏/设置）已移除，始终保持隐藏
-        mBinding.actionRow.setVisibility(View.GONE);
+        // 详情操作栏只保留投屏/设置两项；TMDB 增强详情页仍整行隐藏
+        mBinding.actionRow.setVisibility(hide ? View.GONE : View.VISIBLE);
     }
 
     private void setText(TextView view, int resId, String text) {
@@ -6694,7 +6694,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void applyFollowingButtonState(boolean eligible, boolean followed) {
-        mBinding.following.setVisibility(eligible ? View.VISIBLE : View.GONE);
+        mBinding.following.setVisibility(View.GONE);
         mBinding.following.setEnabled(true);
         mBinding.following.setSelected(followed);
         mBinding.following.setText(followed ? R.string.following_added : R.string.following_add);
@@ -7156,7 +7156,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.director.setVisibility(visible ? View.GONE : mBinding.director.getText().length() == 0 ? View.GONE : View.VISIBLE);
         mBinding.actor.setVisibility(visible ? View.GONE : mBinding.actor.getText().length() == 0 ? View.GONE : View.VISIBLE);
         mBinding.contentLayout.setVisibility(visible ? View.GONE : mBinding.content.getText().length() == 0 ? View.GONE : View.VISIBLE);
-        mBinding.actionRow.setVisibility(View.GONE);
+        mBinding.actionRow.setVisibility(visible ? View.GONE : View.VISIBLE);
         mBinding.flag.setVisibility(visible || mFlagAdapter == null || mFlagAdapter.isEmpty() ? View.GONE : View.VISIBLE);
         boolean qualityVisible = mQualityAdapter != null && mQualityAdapter.getItemCount() > 1;
         boolean episodeGroupVisible = mEpisodeGroupAdapter != null && mEpisodeGroupAdapter.getItemCount() > 1;
@@ -9335,7 +9335,7 @@ private void checkOrientation() {
         setOriginalEnhancedActionVisibility(false);
         mBinding.name.setText(item.getName());
         mBinding.name.setVisibility(View.VISIBLE);
-        mBinding.search.setVisibility(View.VISIBLE);
+        mBinding.search.setVisibility(View.GONE);
         if (mBinding.videoShadow != null) mBinding.videoShadow.setVisibility(View.VISIBLE);
         setText(item);
         mBinding.progressLayout.showContent();

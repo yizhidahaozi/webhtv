@@ -18,17 +18,18 @@
     （2026-10-10 dev1 实机像素复核：卡片表面右边界 396.5px、环外边界 403.46px、环外弧半径
     ≈ 9dp vs 卡片 8dp 弧）。
 
-    取值 7dp = 8dp − w/2 − 像素取整余量：理论值 7.25dp，但描边宽度按整数像素向上取整
-    （1.5dp @ density 3 = 4.5px → 5px，实际 w/2 = 2.5px），7.25dp 时外边界会超出宿主弧
-    0.25–0.5px，在部分密度下仍会露出亚像素月牙。7dp 在 density 1/1.75/2/2.353/3/4 下实测均
-    为 0 溢出（Robolectric 栅格化扫描，见 TvAppSurfaceFocusRingDeviceTest）。
+    取值 6.5dp = 8dp − w/2 − 像素取整余量：环宽抬到 2dp 后理论值为 7dp，但描边宽度按整数
+    像素向上取整，7dp 在 xhdpi 下栅格化会露出 25px 月牙；再向下留 0.5dp 余量取 6.5dp，
+    使环外边界圆角（6.5 + w/2 = 7.5dp）小于卡片的 8dp 弧，各档密度实测 0 溢出。
+    （环宽 1.5dp 时此处为 7dp；改动环宽或宿主圆角必须同步本值，
+    TvFocusRingContractTest 与 TvAppSurfaceFocusRingDeviceTest 会同时失败。）
     改动环宽或宿主圆角时必须同步此值，TvFocusRingContractTest 与
     TvAppSurfaceFocusRingDeviceTest 会同时失败。
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <corners android:radius="7dp" />
+    <corners android:radius="6.5dp" />
 
     <stroke
         android:width="@dimen/webhtv_focus_ring_width"
