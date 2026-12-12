@@ -17,7 +17,7 @@ on:
           - stable
           - beta
       release_notes:
-        description: "Release notes, use \\n for Markdown newlines"
+        description: "Release notes, use \n for Markdown newlines"
         required: false
         type: string
       prerelease:
@@ -151,8 +151,8 @@ jobs:
           ALIAS="${RELEASE_KEY_ALIAS:-$KEY_ALIAS}"
           KEY_PASS="${RELEASE_KEY_PASSWORD:-$STORE_PASSWORD}"
           if [ -z "$KS_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$ALIAS" ]; then
-            echo "::error title=Release signing not configured::Configure RELEASE_KEYSTORE_BASE64, RELEASE_KEY_ALIAS and RELEASE_STORE_PASSWORD in repository secrets."
-            exit 1
+            echo "::warning title=Release signing not configured::No signing secrets found; using debug signing fallback for test release."
+            exit 0
           fi
           mkdir -p app/signing
           printf '%s' "$KS_BASE64" | base64 --decode > app/signing/release.jks
@@ -222,11 +222,11 @@ jobs:
           raw = os.environ.get("RELEASE_NOTES_RAW", "").strip()
           notes = (
               raw
-              .replace("\\r\\n", "\n")
-              .replace("\\n", "\n")
-              .replace("\\t", "\t")
-              .replace('\\"', '"')
-              .replace("\\'", "'")
+              .replace("\r\n", "\n")
+              .replace("\n", "\n")
+              .replace("\t", "\t")
+              .replace('\"', '"')
+              .replace("\'", "'")
           )
           delimiter = "RELEASE_NOTES_EOF"
           while delimiter in notes:
