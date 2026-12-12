@@ -2906,7 +2906,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void setOriginalEnhancedActionVisibility(boolean hide) {
-        mBinding.actionRow.setVisibility(hide ? View.GONE : View.VISIBLE);
+        // 详情操作栏（短显/搜索/投屏/设置）已移除，始终保持隐藏
+        mBinding.actionRow.setVisibility(View.GONE);
     }
 
     private void setText(TextView view, int resId, String text) {
@@ -3980,7 +3981,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     private void onContent() {
         CharSequence content = mBinding.content.getText();
         if (TextUtils.isEmpty(content)) return;
-        VideoContentDialog.create().content(content).show(this);
+        // 默认只显示一行，点击就地展开/收起，与导演/演员的交互保持一致，不再弹窗。
+        mBinding.content.setMaxLines(mBinding.content.getMaxLines() == 1 ? Integer.MAX_VALUE : 1);
     }
 
     private void showQuickSearch(String keyword) {
@@ -5962,7 +5964,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         // 进度条旁的全屏按钮只根据锁定状态和短剧模式显示。
         mBinding.control.fullscreen.setVisibility(isLock() || shortDrama ? View.GONE : View.VISIBLE);
         mBinding.control.keep.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);
-        mBinding.control.nightMode.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);
+        mBinding.control.nightMode.setVisibility(View.GONE);
         // 电池+时间与沉浸融合模式内联播放器同规则：全屏、未锁定且已开始播放才显示。
         mBinding.control.batteryInfo.setVisibility(isFullscreen() && !isLock() && mHistory != null && !player().isEmpty() ? View.VISIBLE : View.GONE);
         updateBatteryInfo();
@@ -7153,7 +7155,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.director.setVisibility(visible ? View.GONE : mBinding.director.getText().length() == 0 ? View.GONE : View.VISIBLE);
         mBinding.actor.setVisibility(visible ? View.GONE : mBinding.actor.getText().length() == 0 ? View.GONE : View.VISIBLE);
         mBinding.contentLayout.setVisibility(visible ? View.GONE : mBinding.content.getText().length() == 0 ? View.GONE : View.VISIBLE);
-        mBinding.actionRow.setVisibility(visible ? View.GONE : View.VISIBLE);
+        mBinding.actionRow.setVisibility(View.GONE);
         mBinding.flag.setVisibility(visible || mFlagAdapter == null || mFlagAdapter.isEmpty() ? View.GONE : View.VISIBLE);
         boolean qualityVisible = mQualityAdapter != null && mQualityAdapter.getItemCount() > 1;
         boolean episodeGroupVisible = mEpisodeGroupAdapter != null && mEpisodeGroupAdapter.getItemCount() > 1;
