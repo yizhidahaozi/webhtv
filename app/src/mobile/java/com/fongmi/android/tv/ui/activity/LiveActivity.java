@@ -99,6 +99,7 @@ import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.TrackDialog;
 import com.fongmi.android.tv.utils.Biometric;
 import com.fongmi.android.tv.utils.ImgUtil;
+import com.fongmi.android.tv.utils.NavigationBar;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PiP;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -774,7 +775,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         hideControl();
         hideUI();
         updateEmbeddedUiMode();
-        Util.hideSystemUI(this);
+        NavigationBar.hideStatusBarOnly(this);
         requestOrientation("enter-fullscreen", getFullscreenOrient());
     }
 
@@ -2222,19 +2223,17 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void updateSystemUI() {
         updateEmbeddedUiMode();
         updateLiveMenuInsets();
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
         if (isEmbeddedLiveUi()) {
             Util.showSystemUI(this);
             ViewCompat.requestApplyInsets(mBinding.getRoot());
-            getWindow().setStatusBarColor(Color.TRANSPARENT);
-            getWindow().setNavigationBarColor(Color.TRANSPARENT);
             WindowInsetsControllerCompat insets = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
             insets.setAppearanceLightStatusBars(false);
-            insets.setAppearanceLightNavigationBars(false);
         } else {
-            getWindow().setStatusBarColor(Color.TRANSPARENT);
-            getWindow().setNavigationBarColor(Color.TRANSPARENT);
-            Util.hideSystemUI(this);
+            NavigationBar.hideStatusBarOnly(this);
         }
+        // 底部系统导航栏不做沉浸式：跟随主题、不透明、始终显示
+        NavigationBar.apply(this);
     }
 
     private void updateEmbeddedUiMode() {
