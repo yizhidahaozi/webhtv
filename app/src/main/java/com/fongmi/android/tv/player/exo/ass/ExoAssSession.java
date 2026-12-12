@@ -69,9 +69,9 @@ public final class ExoAssSession implements TextRenderer.Observer {
     private int slowFrames;
     private final long[] nativeStats = new long[6];
 
-    /** Both ARM flavors package libass; native loading stays lazy until ASS is admitted. */
+    @Nullable
     public static ExoAssSession createIfEnabled(Context context, boolean tunneling) {
-        return new ExoAssSession(context, tunneling);
+        return Process.is64Bit() ? new ExoAssSession(context, tunneling) : null;
     }
 
     ExoAssSession(Context context, boolean tunneling) {
