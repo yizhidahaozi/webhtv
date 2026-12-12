@@ -267,8 +267,12 @@ jobs:
           ALIAS="${RELEASE_KEY_ALIAS:-$KEY_ALIAS}"
           KEY_PASS="${RELEASE_KEY_PASSWORD:-$STORE_PASSWORD}"
           if [ -z "$KS_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$ALIAS" ]; then
-            echo "::warning title=Release signing not configured::No signing secrets found; build.gradle will use the standard Android debug signing config (stable across runs)."
-            exit 0
+            # Never fall back to signingConfigs.debug: GitHub-hosted runners generate a
+            # fresh ~/.android/debug.keystore per run, so every release (and even each
+            # matrix job) would be signed by a different key and in-app updates would
+            # fail with "update package identity or signature does not match".
+            echo "::error title=Release signing not configured::RELEASE_KEYSTORE_BASE64 / RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS secrets are required for a stable release signature."
+            exit 1
           fi
           mkdir -p app/signing
           printf '%s' "$KS_BASE64" | base64 --decode > app/signing/release.jks
