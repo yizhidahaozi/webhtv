@@ -14,7 +14,7 @@
         <item name="tvPlayerRing">@color/tv_player_focus_ring</item>
         <item name="tvPlayerCurrentRing">@color/tv_player_current_ring</item>
         <item name="android:statusBarColor">@color/transparent</item>
-        <item name="android:navigationBarColor">@color/black</item>
+        <item name="android:navigationBarColor">@color/webhtv_color_surface</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 
