@@ -20,6 +20,23 @@ WebHomeTV 是基于 [FongMi](https://github.com/FongMi/TV) / CatVod 生态二次
 
 以上能力集中在设置页的"增强功能"入口,手机端和电视端均为独立设置页。
 
+## 更新与下载
+
+应用内的「关于 → 检查更新」指向本仓库 `yizhidahaozi/webhtv` 的 GitHub Release,无需手动填写更新地址。
+
+- **最新版本**:[Releases 页面](https://github.com/yizhidahaozi/webhtv/releases/latest),或用固定直链 `https://github.com/yizhidahaozi/webhtv/releases/latest/download/<包名>.apk`。
+- **安装包**:每次发布产出 4 个 APK,`mobile-*` 为手机端、`leanback-*` 为电视端;每台设备只需装对应 ABI 的一个,新设备选 `arm64_v8a`,老旧 32 位设备选 `armeabi_v7a`。
+- **更新机制**:更新通道使用 `update-channel` tag 下与 APK 同名的 JSON 清单(如 `mobile-arm64_v8a.json`),内含版本名、`versionCode`、APK 直链、大小和 SHA-256。App 会校验包名、版本与签名证书指纹,通过后才交给系统安装,因此无法用不同签名的包覆盖安装。
+- **签名**:正式发布包统一使用同一把 release 证书(SHA-256 `79a07ee44f93d9910ea38d02e83ce335cb6b60de907c3f9dd41c01d19b5e604d`),后续版本可直接覆盖安装、应用内直接更新。GitHub Actions 发布强制要求配置签名 secrets,避免产出临时 debug 证书的包;本地 clone 打包仍可用 debug signing 兜底,仅用于测试。
+
+> **从旧包升级注意**:2026-12-13 之前发布的部分安装包使用 GitHub Actions runner 临时生成的 debug 证书,各包签名互不相同,无法做证书轮换。从这些包升级时应用内更新会提示「更新包身份或签名与当前应用不匹配」,需要**先卸载旧版再手动安装一次新版**,之后即可正常直接更新。卸载前建议在设置里备份配置。
+
+### 近期更新
+
+- **v5.6.0-202612130231**:修复应用内更新因签名不一致而失败的问题,改为统一正式签名。
+- **v5.6.0-202612130213**:手机版详情页站源/年份/导演横排自动换行、简介默认一行点击展开、系统底部导航栏不透明;移除简介下方操作栏(短显/搜索/投屏/设置)与播放页护眼按钮;播放设置「后台播放」默认关闭;站点 logo 加载中或失败时保持显示品牌图标。
+- **v5.6.0-202612130059**:合并 Silent1566/webhtv 功能,保留应用名、图标、包名与薄荷星云默认壁纸,更新地址指向本仓库。
+
 ## 效果演示
 
 https://github.com/user-attachments/assets/984c274f-8a9b-4857-b641-d251e061f5cc
@@ -329,7 +346,7 @@ adb install -r app/build/outputs/apk/mobileArm64_v8a/debug/app-mobile-arm64_v8a-
 
 仓库内置 `.github/workflows/android-release.yml`,只支持在 GitHub Actions 页面手动触发,不会在每次 push 代码时自动打包。默认 tag 会从 `app/build.gradle` 读取当前 `versionName`:稳定版生成 `v<versionName>-yyyyMMddHHmm`;在 `fongmi-sync` 分支选择 `auto` 通道时生成测试版 `v<versionName>-beta-yyyyMMddHHmm`,APK/JSON 文件名同步追加 `-beta`。
 
-工作流会构建 4 个 release APK,生成同名更新清单 JSON 并发布到 GitHub Release。JSON 默认使用 GitHub Release 固定版本直链，不依赖 CNB 可用性。CNB 同步默认关闭，仅在确认内容权利、平台政策和流量用途后作为可选镜像手动开启。正式发布前建议在 GitHub Secrets 配置:
+工作流会构建 4 个 release APK,生成同名更新清单 JSON 并发布到 GitHub Release。JSON 默认使用 GitHub Release 固定版本直链，不依赖 CNB 可用性。CNB 同步默认关闭，仅在确认内容权利、平台政策和流量用途后作为可选镜像手动开启。正式发布前必须在 GitHub Secrets 配置:
 
 ```text
 RELEASE_KEYSTORE_BASE64  # release keystore 的 base64 内容
