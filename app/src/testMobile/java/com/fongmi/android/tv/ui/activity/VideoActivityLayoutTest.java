@@ -1247,7 +1247,7 @@ public class VideoActivityLayoutTest {
                         && guardBody.contains("showControl();"));
         assertTrue("orientation changes must refresh visible fullscreen controls after landscape state is applied",
                 configBody.contains("if (isFullscreen()) {")
-                        && configBody.contains("Util.hideSystemUI(this);")
+                        && configBody.contains("NavigationBar.hideStatusBarOnly(this);")
                         && configBody.contains("if (isVisible(mBinding.control.getRoot())) showControl();"));
     }
 
