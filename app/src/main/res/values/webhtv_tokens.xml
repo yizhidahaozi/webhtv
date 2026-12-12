@@ -25,11 +25,11 @@
     <color name="webhtv_color_surface">#F8FAFD</color>
     <color name="webhtv_color_surface_dim">#D8DAE0</color>
     <color name="webhtv_color_surface_bright">#F8FAFD</color>
-    <color name="webhtv_color_surface_container_lowest">#FFFFFF</color>
+    <color name="webhtv_color_surface_container_lowest">#F1F8F5</color>
     <color name="webhtv_color_surface_container_low">#F2F3F9</color>
     <color name="webhtv_color_surface_container">#ECEEF4</color>
-    <color name="webhtv_color_surface_container_high">#E7E8EF</color>
-    <color name="webhtv_color_surface_container_highest">#E1E2E9</color>
+    <color name="webhtv_color_surface_container_high">#DDEEE8</color>
+    <color name="webhtv_color_surface_container_highest">#CFE4DE</color>
     <color name="webhtv_color_on_surface">#1A1C1E</color>
     <color name="webhtv_color_on_surface_variant">#44474F</color>
     <!-- Alpha variants of webhtv_color_on_surface; keep the RGB in sync with the token. -->

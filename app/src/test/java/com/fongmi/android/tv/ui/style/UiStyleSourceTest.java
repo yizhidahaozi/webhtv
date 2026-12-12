@@ -146,6 +146,20 @@ public class UiStyleSourceTest {
         assertFalse("player controls must not reintroduce raw yellow", control.contains("#FFD700"));
     }
 
+    @Test
+    public void lightDialogSurfacesKeepASoftTintInsteadOfPlainWhite() throws Exception {
+        String light = Files.readString(Path.of("src/main/res/values/webhtv_tokens.xml"), StandardCharsets.UTF_8);
+        for (String role : new String[]{"webhtv_color_surface_container_lowest",
+                "webhtv_color_surface_container_high", "webhtv_color_surface_container_highest"}) {
+            assertFalse(role + " must not be pure white", "#FFFFFF".equals(value(light, role)));
+        }
+        String panel = Files.readString(Path.of("src/main/res/drawable/shape_shell_proxy_dialog.xml"), StandardCharsets.UTF_8);
+        assertTrue("the site-injection dialog panel must follow the tinted surface role",
+                panel.contains("?attr/colorSurfaceContainerHigh"));
+        String items = Files.readString(Path.of("src/main/res/drawable/selector_custom_csp_item.xml"), StandardCharsets.UTF_8);
+        assertFalse("site-injection rows must not use a pure white fill", items.contains("#FFFFFF"));
+    }
+
     /**
      * Standalone inputs must draw their own box and must not inherit a container style.
      *

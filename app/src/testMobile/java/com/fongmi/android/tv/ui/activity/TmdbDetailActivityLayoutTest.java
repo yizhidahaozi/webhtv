@@ -406,8 +406,8 @@ public class TmdbDetailActivityLayoutTest {
                 source.indexOf("WindowCompat.setDecorFitsSystemWindows(window, false)", method) > method);
         assertTrue("TMDB detail status bar must stay transparent over the backdrop",
                 source.indexOf("window.setStatusBarColor(Color.TRANSPARENT)", method) > method);
-        assertTrue("TMDB detail navigation bar must use an opaque theme colour",
-                source.indexOf("window.setNavigationBarColor(NavigationBar.color())", method) > method);
+        assertTrue("TMDB detail navigation bar must stay transparent over the backdrop",
+                source.indexOf("window.setNavigationBarColor(Color.TRANSPARENT)", method) > method);
         assertTrue("TMDB detail must keep system bar icon contrast in sync with the detail theme",
                 source.indexOf("setAppearanceLightStatusBars", method) > method);
         assertTrue("TMDB detail must configure edge-to-edge during initialization",

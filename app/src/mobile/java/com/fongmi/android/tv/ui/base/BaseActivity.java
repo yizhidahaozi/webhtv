@@ -23,7 +23,6 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.ui.audio.AudioMiniPlayer;
 import com.fongmi.android.tv.ui.custom.CustomWallView;
-import com.fongmi.android.tv.utils.NavigationBar;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.color.DynamicColorsOptions;
@@ -128,17 +127,11 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     private void enableEdgeToEdge() {
-        // 状态栏保持 edge-to-edge；底部系统导航栏跟随主题、不透明且始终显示。
-        int nav = NavigationBar.color();
-        SystemBarStyle navStyle = ThemeController.isNight(this)
-                ? SystemBarStyle.dark(nav)
-                : SystemBarStyle.light(nav, nav);
-        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), navStyle);
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             getWindow().setStatusBarContrastEnforced(false);
             getWindow().setNavigationBarContrastEnforced(false);
         }
-        NavigationBar.apply(this);
     }
 
     private void enableDynamicColor() {

@@ -198,7 +198,6 @@ import com.fongmi.android.tv.utils.BatteryUtil;
 import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.ImgUtil;
-import com.fongmi.android.tv.utils.NavigationBar;
 import com.fongmi.android.tv.utils.EpisodeHistoryTitleResolver;
 import com.fongmi.android.tv.utils.EpisodeTitleFormatter;
 import com.fongmi.android.tv.utils.Formatters;
@@ -2907,8 +2906,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void setOriginalEnhancedActionVisibility(boolean hide) {
-        // 详情操作栏只保留投屏/设置两项；TMDB 增强详情页仍整行隐藏
-        mBinding.actionRow.setVisibility(hide ? View.GONE : View.VISIBLE);
+        // 详情操作栏（短显/搜索/投屏/设置）已移除，始终保持隐藏；投屏在播放器顶部栏紧挨设置
+        mBinding.actionRow.setVisibility(View.GONE);
     }
 
     private void setText(TextView view, int resId, String text) {
@@ -5983,8 +5982,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.control.action.getRoot().setVisibility(isLandscapeFullscreen || isFusionPlayerActionsDocked() ? View.VISIBLE : View.GONE);
         mBinding.control.right.lock.setVisibility(isFullscreen() ? View.VISIBLE : View.GONE);
         mBinding.control.info.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
-        // 顶部投屏图标只根据全屏和播放状态显示。
-        mBinding.control.cast.setVisibility(isFullscreen() && mHistory != null && !player().isEmpty() ? View.VISIBLE : View.GONE);
+        // 顶部投屏图标紧挨设置，播放器控制栏出现时始终可用。
+        mBinding.control.cast.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);
         mBinding.control.center.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.back.setVisibility(isLock() ? View.GONE : View.VISIBLE);
@@ -7156,7 +7155,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.director.setVisibility(visible ? View.GONE : mBinding.director.getText().length() == 0 ? View.GONE : View.VISIBLE);
         mBinding.actor.setVisibility(visible ? View.GONE : mBinding.actor.getText().length() == 0 ? View.GONE : View.VISIBLE);
         mBinding.contentLayout.setVisibility(visible ? View.GONE : mBinding.content.getText().length() == 0 ? View.GONE : View.VISIBLE);
-        mBinding.actionRow.setVisibility(visible ? View.GONE : View.VISIBLE);
+        mBinding.actionRow.setVisibility(View.GONE);
         mBinding.flag.setVisibility(visible || mFlagAdapter == null || mFlagAdapter.isEmpty() ? View.GONE : View.VISIBLE);
         boolean qualityVisible = mQualityAdapter != null && mQualityAdapter.getItemCount() > 1;
         boolean episodeGroupVisible = mEpisodeGroupAdapter != null && mEpisodeGroupAdapter.getItemCount() > 1;
@@ -10367,7 +10366,7 @@ private void checkOrientation() {
         if (!isFullscreen()) refreshEpisodeLayoutAfterFullscreen();
         applyResizeMode(getScale());
         if (isFullscreen()) {
-            NavigationBar.hideStatusBarOnly(this);
+            Util.hideSystemUI(this);
             if (isVisible(mBinding.control.getRoot())) showControl();
         }
         updateDiscMenuTools();
@@ -10405,7 +10404,7 @@ private void checkOrientation() {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (isFullscreen() && hasFocus) NavigationBar.hideStatusBarOnly(this);
+        if (isFullscreen() && hasFocus) Util.hideSystemUI(this);
         updateDiscMenuTools();
     }
 

@@ -158,6 +158,29 @@ public class VideoActivityLayoutTest {
     }
 
     @Test
+    public void mobileCastSitsBesideSettingAndDetailActionRowStaysHidden() throws Exception {
+        Path controlLayout = findMobileResPath().resolve(Path.of("layout", "view_control_vod.xml"));
+        String control = Files.readString(controlLayout, StandardCharsets.UTF_8);
+        int cast = control.indexOf("android:id=\"@+id/cast\"");
+        int setting = control.indexOf("android:id=\"@+id/setting\"");
+        assertTrue("top bar must keep the cast icon", cast >= 0);
+        assertTrue("top bar must keep the setting icon", setting >= 0);
+        assertTrue("cast must be immediately before setting in the top bar",
+                cast < setting && !control.substring(cast + "android:id=\"@+id/cast\"".length(), setting)
+                        .contains("android:id=\"@+id/"));
+
+        for (String dir : List.of("layout", "layout-land", "layout-sw600dp", "layout-sw600dp-land")) {
+            Path detail = findMobileResPath().resolve(Path.of(dir, "activity_video.xml"));
+            Element actionRow = findAndroidId(detail.toFile(), "actionRow");
+            assertTrue(detail + " must keep the detail action row hidden",
+                    actionRow != null && "gone".equals(actionRow.getAttribute("android:visibility")));
+        }
+        Element video = findAndroidId(findMobileResPath().resolve(Path.of("layout", "activity_video.xml")).toFile(), "video");
+        assertTrue("portrait player must be 230dp high",
+                video != null && "230dp".equals(video.getAttribute("android:layout_height")));
+    }
+
+    @Test
     public void mobileVodControlOverlayShowsBatteryIconLikeFusionMode() throws Exception {
         // 影视原生/详情直放模式播放器要像沉浸融合内联播放器一样显示「电池电量 + 当前时间」。
         // 锁定四件事：布局里有 @+id/batteryInfo 竖排容器（含 battery 图标与 batteryTime 文本）、
@@ -228,8 +251,8 @@ public class VideoActivityLayoutTest {
                 source.contains("mBinding.control.prev.setVisibility(size < 2 ? View.GONE : View.VISIBLE);"));
         assertTrue("seekbar fullscreen button must depend only on lock and short-drama state",
                 source.contains("mBinding.control.fullscreen.setVisibility(isLock() || shortDrama ? View.GONE : View.VISIBLE);"));
-        assertTrue("top cast button must depend only on fullscreen and playback state",
-                source.contains("mBinding.control.cast.setVisibility(isFullscreen() && mHistory != null && !player().isEmpty() ? View.VISIBLE : View.GONE);"));
+        assertTrue("top cast button next to setting must stay available whenever playback exists",
+                source.contains("mBinding.control.cast.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);"));
 
         for (String id : List.of("next", "prev", "fullscreen", "cast")) {
             int line = source.indexOf("mBinding.control." + id + ".setVisibility(");
@@ -1247,7 +1270,7 @@ public class VideoActivityLayoutTest {
                         && guardBody.contains("showControl();"));
         assertTrue("orientation changes must refresh visible fullscreen controls after landscape state is applied",
                 configBody.contains("if (isFullscreen()) {")
-                        && configBody.contains("NavigationBar.hideStatusBarOnly(this);")
+                        && configBody.contains("Util.hideSystemUI(this);")
                         && configBody.contains("if (isVisible(mBinding.control.getRoot())) showControl();"));
     }
 
@@ -1322,8 +1345,8 @@ public class VideoActivityLayoutTest {
         assertTrue("native detail info visibility must not control the detail action row",
                 !methodBody.contains("mBinding.actionRow.setVisibility(visibility)"));
         assertTrue(sourcePath + " is missing setOriginalEnhancedActionVisibility", visibilityMethod >= 0);
-        assertTrue("detail action row must follow the enhanced-detail flag (now only cast + setting)",
-                source.indexOf("mBinding.actionRow.setVisibility(hide ? View.GONE : View.VISIBLE)", visibilityMethod) > visibilityMethod);
+        assertTrue("detail action row must stay hidden after the buttons were removed",
+                source.indexOf("mBinding.actionRow.setVisibility(View.GONE)", visibilityMethod) > visibilityMethod);
     }
 
     @Test
