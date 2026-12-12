@@ -17,6 +17,7 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.ActivityHomeBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.ThemeController;
+import com.fongmi.android.tv.utils.NavigationBar;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.web.WebHomeChrome;
 import com.fongmi.android.tv.web.WebHomeChromeOptions;
@@ -122,7 +123,7 @@ final class WebHomeChromeController {
     }
 
     void onWindowFocusChanged(boolean hasFocus) {
-        if (hasFocus && isActive() && isImmersive()) Util.hideSystemUI(activity);
+        if (hasFocus && isActive() && isImmersive()) NavigationBar.hideStatusBarOnly(activity);
     }
 
     void onConfigurationChanged() {
@@ -159,12 +160,12 @@ final class WebHomeChromeController {
         WebHomeChromeOptions effectiveOptions = isActive() ? options : WebHomeChromeOptions.normal();
         Window window = activity.getWindow();
         window.setStatusBarColor(effectiveOptions.topScrim);
-        window.setNavigationBarColor(effectiveOptions.bottomScrim);
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
         controller.setAppearanceLightStatusBars(useDarkIcons(effectiveOptions.statusBarStyle));
-        controller.setAppearanceLightNavigationBars(useDarkIcons(effectiveOptions.navigationBarStyle));
-        if (WebHomeChrome.IMMERSIVE.equals(effectiveMode)) Util.hideSystemUI(activity);
+        if (WebHomeChrome.IMMERSIVE.equals(effectiveMode)) NavigationBar.hideStatusBarOnly(activity);
         else Util.showSystemUI(activity);
+        // 底部系统导航栏不做沉浸式：跟随主题、不透明、始终显示，不再使用站点 scrim
+        NavigationBar.apply(activity);
     }
 
     private void applyCutoutMode() {
