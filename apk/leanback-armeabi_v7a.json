@@ -1,0 +1,16 @@
+{
+  "name": "v5.6.0-qingying",
+  "versionName": "5.6.0",
+  "desc": "My 轻影 5.6.0 - leanback-armeabi_v7a.apk",
+  "channel": "stable",
+  "code": 560,
+  "apk": "https://github.com/yizhidahaozi/webhtv/releases/download/v5.6.0-qingying/leanback-armeabi_v7a.apk",
+  "size": 141520492,
+  "sha256": "8a5707ccf05f14800e79c8dc66f0ac4527de5e560c6be2a48d76a8da243735d0",
+  "downloads": {
+    "github": {
+      "url": "https://github.com/yizhidahaozi/webhtv/releases/download/v5.6.0-qingying/leanback-armeabi_v7a.apk"
+    }
+  },
+  "notes": "My 轻影定制版：独立包名 com.qingying.tv、焦点白框跟随遥控器、webhtv 仓库内专用升级通道。"
+}
