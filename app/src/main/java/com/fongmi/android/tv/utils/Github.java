@@ -4,8 +4,8 @@ public class Github {
 
     private static final String GITHUB_LATEST = "https://github.com/yizhidahaozi/webhtv/releases/latest/download";
     private static final String GITHUB_RELEASE = "https://github.com/yizhidahaozi/webhtv/releases/download";
-    private static final String GITHUB_UPDATE_CHANNEL = GITHUB_RELEASE + "/update-channel";
-    private static final String CNB_MANIFEST = "https://cnb.cool/fish2035/webhtv-release/-/git/raw/main/apk";
+    private static final String GITHUB_UPDATE_CHANNEL = GITHUB_RELEASE + "/qingying-update-channel";
+    private static final String CNB_MANIFEST = "https://raw.githubusercontent.com/yizhidahaozi/webhtv/main/apk";
     private static final String GITHUB_API = "https://api.github.com/repos/yizhidahaozi/webhtv/releases/tags";
     private static final String GITHUB_RELEASES_API = "https://api.github.com/repos/yizhidahaozi/webhtv/releases";
     private static final String GITHUB_RELEASE_ASSETS_API = "https://api.github.com/repos/yizhidahaozi/webhtv/releases/assets";

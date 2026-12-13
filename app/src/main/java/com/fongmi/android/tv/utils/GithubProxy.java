@@ -120,7 +120,7 @@ public final class GithubProxy {
 
     public static String probeUrl(String source) {
         String proxy = normalize(isEmpty(source) ? first(Setting.getGithubProxy()) : source);
-        return proxy + "https://github.com/yizhidahaozi/webhtv/releases/download/update-channel/update.json";
+        return proxy + "https://github.com/yizhidahaozi/webhtv/releases/download/qingying-update-channel/leanback-armeabi_v7a.json";
     }
 
     public static final class Config {

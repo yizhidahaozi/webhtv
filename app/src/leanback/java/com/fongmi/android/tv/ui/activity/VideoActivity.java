@@ -1919,6 +1919,12 @@ private boolean runtimeSourceOnly;
         mBinding.control.action.opening.setOnLongClickListener(view -> onOpeningReset());
         setActionFocusScroll();
         mBinding.video.setOnTouchListener(this::onVideoTouch);
+        // 焦点环的自愈点：任何路径把画面框的 foreground 清成 null（全屏/音频舞台/错误浮层
+        // 交接焦点）之后，只要焦点重新落回画面框，这里就再挂一次，避免出现「窗口有焦点但没
+        // 边框」这种只能靠离开再回来才恢复的状态。
+        mBinding.video.setOnFocusChangeListener((view, hasFocus) -> {
+            if (hasFocus) applyVideoFocusRing();
+        });
         registerFlagSelectionListener();
         mBinding.episode.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override
@@ -5159,28 +5165,49 @@ private boolean runtimeSourceOnly;
     private void exitFullscreen() {
         cancelKeySeek();
         if (mAudioStageVisible) {
-            mBinding.video.setForeground(null);
             mBinding.video.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT));
         } else {
-            mBinding.video.setForeground(ResUtil.getDrawable(R.drawable.selector_video));
             mBinding.video.setLayoutParams(mFrameParams);
         }
         restoreEmbeddedVideoLayoutAfterFullscreen();
-        // 进入全屏时画面框的 foreground 被清空，selector_video 只在 state_focused 下画环。
-        // 记忆焦点若已失效、或焦点未真正变化导致 drawable state 不刷新，返回后边框会「消失」。
-        // 这里做焦点回落 + 显式刷新，并在布局 post 重设参数后再刷一次，保证边框稳定可见。
-        View focus = getFocus1();
-        if (!focus.requestFocus()) mBinding.video.requestFocus();
-        focus.refreshDrawableState();
-        mBinding.video.refreshDrawableState();
-        mBinding.video.post(() -> {
-            mBinding.video.refreshDrawableState();
-            if (getCurrentFocus() == null) getFocus1().requestFocus();
-        });
         mKeyDown.setFull(false);
         setFullscreen(false);
+        // 返回后焦点固定交还播放窗口。
+        //
+        // 用户报告（2026-12-06）：「播放窗口全屏播放后返回就不显示了，只有播放窗口不显示」。
+        // 全屏期间焦点一直在画面框上，返回时若把焦点交回 mFocus1（通常是选集列表里的某个
+        // 子项），画面框虽然恢复了 foreground 却没有焦点，焦点环只在 state_focused 分支有
+        // 内容，于是整页只有播放窗口没有边框。这里按 requestInitialPlaybackFocus() 的同一
+        // 语义把焦点放回画面框，并显式挂一次环；顺序必须在 setFullscreen(false) **之后**，
+        // 因为 applyVideoFocusRing() 以该标志判定抑制，先挂后清会立刻把环抹掉。
+        mBinding.video.requestFocus();
+        if (!mBinding.video.hasFocus()) getFocus1().requestFocus();
+        applyVideoFocusRing();
         mFocus2 = null;
         hideInfo();
+    }
+
+    /**
+     * 播放窗口（{@code @+id/video}）焦点环的唯一挂载点。
+     *
+     * <p>环是 {@code selector_video}（foreground 的状态列表，只有 {@code state_focused}
+     * 分支有内容），全屏与音频舞台下必须抑制：前者画面铺满整屏、后者视频面被拉伸到全屏，
+     * 贴屏幕边缘的一圈高亮是画面瑕疵。
+     *
+     * <p>必须用 {@code mBinding.video.getContext()}（Activity 主题）加载，不能用
+     * {@code ResUtil.getDrawable()} 的 Application context —— 环色 {@code ?attr/tvPlayerRing}
+     * 只挂在 Activity 主题上，Application context 解析不到会退化成透明。
+     */
+    private void applyVideoFocusRing() {
+        if (mBinding == null || mBinding.video == null) return;
+        if (isFullscreen() || mAudioStageVisible) {
+            mBinding.video.setForeground(null);
+            return;
+        }
+        Drawable ring = mBinding.video.getContext().getDrawable(R.drawable.selector_video);
+        mBinding.video.setForeground(ring);
+        SpiderDebug.log("video-focus", "player window ring applied focused=%s fullscreen=%s audioStage=%s",
+                mBinding.video.hasFocus(), isFullscreen(), mAudioStageVisible);
     }
 
     private void restoreEmbeddedVideoLayoutAfterFullscreen() {
@@ -11575,12 +11602,12 @@ private void syncKaraokeStageVisibility() {
 private void applyAudioStageLayout(boolean visible) {
         if (isFullscreen()) return;
         if (visible) {
-            mBinding.video.setForeground(null);
             mBinding.video.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT));
         } else {
-            mBinding.video.setForeground(ResUtil.getDrawable(R.drawable.selector_video));
             mBinding.video.setLayoutParams(mFrameParams);
         }
+        // 环的抑制判定只在 applyVideoFocusRing() 一处，避免与全屏返回路径再次分叉。
+        applyVideoFocusRing();
     }
 
 private void setVideoDetailsVisible(boolean visible) {
