@@ -52,7 +52,6 @@ import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
 public class SettingEnhanceActivity extends BaseActivity {
 
     private static final String URL_GITHUB = "https://github.com/yizhidahaozi/webhtv";
-    private static final String URL_CNB = "https://cnb.cool/fish2018/ext";
 
     private ActivitySettingEnhanceBinding mBinding;
 
@@ -79,7 +78,6 @@ public class SettingEnhanceActivity extends BaseActivity {
     @Override
     protected void initEvent() {
         mBinding.githubRepo.setOnClickListener(view -> openRepo(URL_GITHUB));
-        mBinding.cnbRepo.setOnClickListener(view -> openRepo(URL_CNB));
         mBinding.lab.setOnClickListener(view -> LabActivity.start(this));
         mBinding.driveCheck.setOnClickListener(this::setDriveCheck);
         mBinding.siteName.setOnClickListener(this::setSiteName);
