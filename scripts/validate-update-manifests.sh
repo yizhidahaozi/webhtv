@@ -2,7 +2,7 @@
 # 校验升级清单（update manifest）是否符合规范，防止发布后客户端误报/拒绝安装。
 #
 # 检查项：
-#   1. name 必须是 vX.Y.Z-yyyyMMddHHmm（带 12 位构建时间戳）
+#   1. name 必须是 vX.Y.Z-yyyyMMddHHmm（带 12 位构建时间戳，beta 为 vX.Y.Z-beta-yyyyMMddHHmm）
 #   2. code 与 versionName 与 app/build.gradle 一致
 #   3. sha256 是合法 64 位十六进制（若同目录有同名 .apk，进一步校验逐字节一致）
 #   4. size 与 APK 实际字节数一致（若有 APK）
@@ -60,8 +60,8 @@ code = d.get('code')
 sha = d.get('sha256', '')
 size = d.get('size')
 
-# 1. name 必须带构建时间戳
-m = re.fullmatch(r'v(\d+\.\d+\.\d+)-(\d{12,14})', str(name))
+# 1. name 必须带构建时间戳（稳定版 vX.Y.Z-yyyyMMddHHmm，beta 版 vX.Y.Z-beta-yyyyMMddHHmm）
+m = re.fullmatch(r'v(\d+\.\d+\.\d+)(?:-beta)?-(\d{12,14})', str(name))
 if not m:
     errors.append(f"name='{name}' 不带 yyyyMMddHHmm 时间戳（会触发 isNewer 兜底，导致已装最新版仍提示可更新）")
 else:
