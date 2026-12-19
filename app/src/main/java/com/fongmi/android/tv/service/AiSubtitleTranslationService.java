@@ -6,9 +6,10 @@ import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.subtitle.model.SubtitleAsset;
 import com.fongmi.android.tv.subtitle.model.SubtitleRequest;
-import com.fongmi.android.tv.subtitle.translate.SrtSubtitleCueParser;
-import com.fongmi.android.tv.subtitle.translate.SrtSubtitleCueWriter;
 import com.fongmi.android.tv.subtitle.translate.SubtitleCue;
+import com.fongmi.android.tv.subtitle.translate.SubtitleCueParser;
+import com.fongmi.android.tv.subtitle.translate.SubtitleCueWriter;
+import com.fongmi.android.tv.subtitle.translate.SubtitleFormat;
 import com.fongmi.android.tv.subtitle.translate.SubtitleTranslationCache;
 import com.fongmi.android.tv.subtitle.translate.SubtitleTranslationRequest;
 import com.fongmi.android.tv.subtitle.translate.SubtitleTranslationResult;
@@ -57,15 +58,12 @@ public final class AiSubtitleTranslationService {
     private static final int MAX_CONFIGURED_CONCURRENCY = 8;
     private static final int MAX_CONFIGURED_CHUNK_COUNT = 32;
     private static final long RETRY_DELAY_MILLIS = 200L;
-    private static final String MIME_SRT = "application/x-subrip";
     private static final Pattern TIMESTAMP = Pattern.compile(".*\\d{1,2}:\\d{2}:\\d{2}[,.]\\d{3}.*");
 
     private final AiConfig config;
     private final TranslationTransport transport;
     private final File cacheDir;
     private final SubtitleTranslationCache cache;
-    private final SrtSubtitleCueParser parser;
-    private final SrtSubtitleCueWriter writer;
     private final int maxConcurrency;
     private final int targetChunkCount;
 
@@ -82,8 +80,6 @@ public final class AiSubtitleTranslationService {
         this.transport = transport == null ? new DefaultTranslationTransport() : transport;
         this.cacheDir = cacheDir == null ? Path.cache("subtitle_translation") : cacheDir;
         this.cache = new SubtitleTranslationCache();
-        this.parser = new SrtSubtitleCueParser();
-        this.writer = new SrtSubtitleCueWriter();
         this.maxConcurrency = clamp(maxConcurrency, 1, MAX_CONFIGURED_CONCURRENCY);
         this.targetChunkCount = clamp(targetChunkCount, 1, MAX_CONFIGURED_CHUNK_COUNT);
     }
@@ -108,10 +104,14 @@ public final class AiSubtitleTranslationService {
             logWarn("ai subtitle skipped reason=source_missing source=" + safeName(sourceAsset.getDisplayName()));
             return result(SubtitleTranslationResult.Status.ERROR, sourceAsset, null, "source_missing", 0, 0, start);
         }
-        if (!isSrt(sourceAsset, source)) {
+        SubtitleFormat format = SubtitleFormat.from(source.getName(), sourceAsset.getMimeType());
+        if (format == null) {
             logInfo("ai subtitle skipped reason=unsupported_format source=" + safeName(source.getName()));
             return result(SubtitleTranslationResult.Status.SKIPPED, sourceAsset, null, "unsupported_format", 0, 0, start);
         }
+
+        SubtitleCueParser parser = format.parser();
+        SubtitleCueWriter writer = format.writer();
 
         List<SubtitleCue> sourceCues = new ArrayList<>();
         int chunkCount = 0;
@@ -122,13 +122,13 @@ public final class AiSubtitleTranslationService {
                 return result(SubtitleTranslationResult.Status.ERROR, sourceAsset, null, "empty_subtitle", 0, 0, start);
             }
 
-            File output = outputFile(request);
-            File cachedOutput = request.isUseCache() ? cachedOutputFile(request, output) : null;
+            File output = outputFile(request, format);
+            File cachedOutput = request.isUseCache() ? cachedOutputFile(request, format, output) : null;
             if (!request.isUseCache()) logInfo("ai subtitle cache bypassed cues=" + sourceCues.size() + " output=" + safeName(output.getName()));
             if (cachedOutput != null) {
                 logInfo("ai subtitle cache hit cues=" + sourceCues.size() + " output=" + safeName(cachedOutput.getName()));
                 notifyCacheHit(progressListener, sourceCues.size());
-                return result(SubtitleTranslationResult.Status.CACHE_HIT, sourceAsset, toAsset(cachedOutput, request, true), "", sourceCues.size(), 0, start);
+                return result(SubtitleTranslationResult.Status.CACHE_HIT, sourceAsset, toAsset(cachedOutput, request, format, true), "", sourceCues.size(), 0, start);
             }
 
             List<ChunkRange> ranges = planRanges(sourceCues);
@@ -139,7 +139,7 @@ public final class AiSubtitleTranslationService {
             List<SubtitleCue> translated = buildTranslatedCues(sourceCues, translatedRanges.texts);
 
             writeOutput(output, writer.write(translated));
-            return result(SubtitleTranslationResult.Status.TRANSLATED, sourceAsset, toAsset(output, request, false), "", sourceCues.size(), chunkCount, start);
+            return result(SubtitleTranslationResult.Status.TRANSLATED, sourceAsset, toAsset(output, request, format, false), "", sourceCues.size(), chunkCount, start);
         } catch (Throwable e) {
             logFailure("translate", sourceAsset, sourceCues.size(), chunkCount, e);
             return result(SubtitleTranslationResult.Status.ERROR, sourceAsset, null, "translation_failed", sourceCues.size(), chunkCount, start);
@@ -356,29 +356,29 @@ public final class AiSubtitleTranslationService {
         }
     }
 
-    private File outputFile(SubtitleTranslationRequest request) {
-        return outputFile(request, cache.key(request, config, cacheVariant()));
+    private File outputFile(SubtitleTranslationRequest request, SubtitleFormat format) {
+        return outputFile(request, format, cache.key(request, config, cacheVariant()));
     }
 
-    private File sourceLanguageOutputFile(SubtitleTranslationRequest request) {
-        return outputFile(request, cache.sourceLanguageKey(request, config, cacheVariant()));
+    private File sourceLanguageOutputFile(SubtitleTranslationRequest request, SubtitleFormat format) {
+        return outputFile(request, format, cache.sourceLanguageKey(request, config, cacheVariant()));
     }
 
-    private File legacyMetadataOutputFile(SubtitleTranslationRequest request) {
-        return outputFile(request, cache.legacyMetadataKey(request, config, cacheVariant()));
+    private File legacyMetadataOutputFile(SubtitleTranslationRequest request, SubtitleFormat format) {
+        return outputFile(request, format, cache.legacyMetadataKey(request, config, cacheVariant()));
     }
 
-    private File outputFile(SubtitleTranslationRequest request, String key) {
+    private File outputFile(SubtitleTranslationRequest request, SubtitleFormat format, String key) {
         String target = safeFilePart(request.getTargetLanguage());
         if (!cacheDir.exists()) cacheDir.mkdirs();
-        return new File(cacheDir, key + "." + target + ".srt");
+        return new File(cacheDir, key + "." + target + "." + format.extension());
     }
 
-    private File cachedOutputFile(SubtitleTranslationRequest request, File output) {
+    private File cachedOutputFile(SubtitleTranslationRequest request, SubtitleFormat format, File output) {
         if (isUsableCache(output)) return output;
-        File previous = sourceLanguageOutputFile(request);
+        File previous = sourceLanguageOutputFile(request, format);
         if (isUsableCache(previous)) return migrateCacheFile(previous, output);
-        File legacy = legacyMetadataOutputFile(request);
+        File legacy = legacyMetadataOutputFile(request, format);
         if (isUsableCache(legacy)) return migrateCacheFile(legacy, output);
         return null;
     }
@@ -403,12 +403,6 @@ public final class AiSubtitleTranslationService {
         String path = asset.getLocalPath();
         if (path == null || path.trim().isEmpty()) return null;
         return new File(path);
-    }
-
-    private static boolean isSrt(SubtitleAsset asset, File file) {
-        String name = file.getName().toLowerCase(Locale.ROOT);
-        String mime = Objects.toString(asset.getMimeType(), "").toLowerCase(Locale.ROOT);
-        return name.endsWith(".srt") || mime.contains("subrip");
     }
 
     private static String readText(File file) throws IOException {
@@ -446,18 +440,18 @@ public final class AiSubtitleTranslationService {
         if (!file.isFile() || file.length() == 0L) throw new IOException("write_failed");
     }
 
-    private static SubtitleAsset toAsset(File file, SubtitleTranslationRequest request, boolean fromCache) {
-        String displayName = translatedDisplayName(request);
-        return new SubtitleAsset(file.getAbsolutePath(), file.getAbsolutePath(), displayName, request.getTargetLanguage(), MIME_SRT, 0, fromCache, 0L);
+    private static SubtitleAsset toAsset(File file, SubtitleTranslationRequest request, SubtitleFormat format, boolean fromCache) {
+        String displayName = translatedDisplayName(request, format);
+        return new SubtitleAsset(file.getAbsolutePath(), file.getAbsolutePath(), displayName, request.getTargetLanguage(), format.mimeType(), 0, fromCache, 0L);
     }
 
-    private static String translatedDisplayName(SubtitleTranslationRequest request) {
+    private static String translatedDisplayName(SubtitleTranslationRequest request, SubtitleFormat format) {
         SubtitleAsset source = request.getSourceAsset();
         String name = source == null ? "" : source.getDisplayName();
         if (name == null || name.trim().isEmpty()) name = "subtitle";
         int dot = name.lastIndexOf('.');
         if (dot > 0) name = name.substring(0, dot);
-        return name + "." + request.getTargetLanguage() + ".srt";
+        return name + "." + request.getTargetLanguage() + "." + format.extension();
     }
 
     private static List<String> splitLines(String text) {

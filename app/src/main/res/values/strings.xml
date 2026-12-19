@@ -1601,8 +1601,8 @@
     <string name="subtitle_ai_failed">AI subtitle translation failed: %1$s</string>
     <string name="subtitle_ai_config_required">Configure and enable AI first</string>
     <string name="subtitle_ai_no_selected_subtitle">Select a subtitle first</string>
-    <string name="subtitle_ai_local_srt_required">Select a local SRT subtitle first</string>
-    <string name="subtitle_ai_unsupported_format">AI subtitle translation currently supports SRT only</string>
+    <string name="subtitle_ai_local_srt_required">Select a local subtitle first</string>
+    <string name="subtitle_ai_unsupported_format">AI subtitle translation currently supports SRT and VTT</string>
     <string name="subtitle_ai_stale_result">Playback changed, AI subtitle result was ignored</string>
     <string name="subtitle_ai_unknown_reason">unknown error</string>
     <string name="lut_original">Original</string>

@@ -1548,8 +1548,8 @@
     <string name="subtitle_ai_failed">AI 字幕翻譯失敗：%1$s</string>
     <string name="subtitle_ai_config_required">請先啟用並配置 AI</string>
     <string name="subtitle_ai_no_selected_subtitle">請先選擇一個字幕</string>
-    <string name="subtitle_ai_local_srt_required">請先選擇一個本地 SRT 字幕</string>
-    <string name="subtitle_ai_unsupported_format">AI 字幕翻譯暫時僅支援 SRT</string>
+    <string name="subtitle_ai_local_srt_required">請先選擇一個本地字幕</string>
+    <string name="subtitle_ai_unsupported_format">AI 字幕翻譯暫時支援 SRT 和 VTT</string>
     <string name="subtitle_ai_stale_result">播放內容已切換，已忽略本次 AI 字幕結果</string>
     <string name="subtitle_ai_unknown_reason">未知錯誤</string>
     <string name="lut_original">原色</string>

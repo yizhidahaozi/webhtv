@@ -673,7 +673,8 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
         if (asset == null) return false;
         String path = asset.getLocalPath().toLowerCase();
         String mime = asset.getMimeType().toLowerCase();
-        return path.endsWith(".srt") || mime.contains("subrip");
+        return path.endsWith(".srt") || mime.contains("subrip")
+                || path.endsWith(".vtt") || mime.contains("vtt") || mime.contains("webvtt");
     }
 
     private static String localSubtitlePath(String url) {
@@ -709,13 +710,14 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
         if (sub == null) return false;
         String path = localSubtitlePath(sub.getUrl()).replace('\\', '/').toLowerCase(Locale.ROOT);
         String name = subtitleName(sub).toLowerCase(Locale.ROOT);
-        return path.contains("/subtitle_translation/") || name.endsWith(".zh-hans.srt");
+        return path.contains("/subtitle_translation/") || name.endsWith(".zh-hans.srt") || name.endsWith(".zh-hans.vtt");
     }
 
     private static String aiSourceStem(Sub sub) {
         String name = subtitleName(sub);
         String lower = name.toLowerCase(Locale.ROOT);
         if (lower.endsWith(".zh-hans.srt")) return name.substring(0, name.length() - ".zh-Hans.srt".length());
+        if (lower.endsWith(".zh-hans.vtt")) return name.substring(0, name.length() - ".zh-Hans.vtt".length());
         return "";
     }
 
