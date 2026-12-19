@@ -1,5 +1,24 @@
 # WebHomeTV
 
+> ## 关于本仓库：My 轻影定制版
+>
+> 本仓库同时承载 **上游 WebHomeTV 源码** 与定制分支 **「My 轻影」**（包名 `com.qingying.tv`，当前 5.6.1 / code 561）。**下方 README 为上游原文，保留未改。**
+>
+> **定制版与上游的差异**（以 `app/build.gradle` 与实际代码为准）：
+>
+> | 项目 | 上游 WebHomeTV | My 轻影定制版 |
+> | --- | --- | --- |
+> | 应用名 | WebHomeTV | My 轻影 |
+> | 包名 | `com.fongmi.android.tv` | `com.qingying.tv`（namespace 仍为 `com.fongmi.android.tv`） |
+> | 检查更新通道 | `update-channel` | `qingying-update-channel` |
+> | 签名 | 上游密钥 | 自有 `qingying-release.jks`（SHA-256 `f5e7b2ea…a480260`）；后续版本必须用同一密钥，否则无法覆盖安装 |
+> | 定制功能 | — | 遥控器焦点白框跟随、AI 字幕翻译支持 VTT |
+>
+> **发布注意**：客户端读取 `qingying-update-channel`，清单 `name` 必须带构建时间戳（如 `v5.6.1-202612191514`），否则已装最新版仍会提示可更新。规范见 [升级清单规范](docs/qingying-update-manifest-spec.md)；发布前运行 `bash scripts/validate-update-manifests.sh <清单目录>`。
+>
+> 以下为上游 README 原文 ——
+
+
 WebHomeTV 是基于 [FongMi](https://github.com/FongMi/TV) / CatVod 生态二次开发的 Android 影音应用,保留原有点播、直播、Spider、解析、投屏、本地 HTTP 服务等能力,并重点增强了 **WebHome 自定义首页**、**App Native SDK**、**管理页面**、**远程托管**、**WebHome 扩展**、**登录态学习/同步**、**网盘链接检测**、**站点健康排序**、**观影记录同步** 和 **Nostr/TMDB 推荐首页**。
 
 项目的核心目标不是替换 CSP/Spider 体系,而是让 CSP 站点首页变成一个真正可开发的网页应用:开发者用 HTML/CSS/JavaScript 定制首页,再通过 App 暴露的 Native 能力完成搜索、播放、跨域请求、资源代理、最近观看、网盘检测和状态同步。
