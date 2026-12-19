@@ -1,16 +1,16 @@
 {
-  "name": "v5.6.0-qingying",
-  "versionName": "5.6.0",
-  "desc": "My 轻影 5.6.0 - leanback-armeabi_v7a.apk",
+  "name": "v5.6.1-qingying",
+  "versionName": "5.6.1",
+  "desc": "My 轻影 5.6.1 - leanback-armeabi_v7a.apk",
   "channel": "stable",
-  "code": 560,
-  "apk": "https://github.com/yizhidahaozi/webhtv/releases/download/v5.6.0-qingying/leanback-armeabi_v7a.apk",
+  "code": 561,
+  "apk": "https://github.com/yizhidahaozi/webhtv/releases/download/v5.6.1-qingying/leanback-armeabi_v7a.apk",
   "size": 141520492,
-  "sha256": "8a5707ccf05f14800e79c8dc66f0ac4527de5e560c6be2a48d76a8da243735d0",
+  "sha256": "81a0b72c862abc7512c6a78b6bf7626c3e9bfd31828b1ec05a1527f564299ffa",
   "downloads": {
     "github": {
-      "url": "https://github.com/yizhidahaozi/webhtv/releases/download/v5.6.0-qingying/leanback-armeabi_v7a.apk"
+      "url": "https://github.com/yizhidahaozi/webhtv/releases/download/v5.6.1-qingying/leanback-armeabi_v7a.apk"
     }
   },
-  "notes": "My 轻影定制版：独立包名 com.qingying.tv、焦点白框跟随遥控器、webhtv 仓库内专用升级通道。"
+  "notes": "My 轻影定制版：独立包名 com.qingying.tv、焦点白框跟随遥控器、AI 字幕翻译支持 VTT、webhtv 仓库内专用升级通道。"
 }
