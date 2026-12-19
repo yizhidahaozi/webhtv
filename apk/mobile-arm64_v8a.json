@@ -1,0 +1,16 @@
+{
+  "name": "v5.6.0-qingying",
+  "versionName": "5.6.0",
+  "desc": "My 轻影 5.6.0 - mobile-arm64_v8a.apk",
+  "channel": "stable",
+  "code": 560,
+  "apk": "https://github.com/yizhidahaozi/webhtv/releases/download/v5.6.0-qingying/mobile-arm64_v8a.apk",
+  "size": 172586310,
+  "sha256": "d4bf66748db2fcf4e31bcd9e529c3057f27e4f39bafc09beabdd5d4b20f1da64",
+  "downloads": {
+    "github": {
+      "url": "https://github.com/yizhidahaozi/webhtv/releases/download/v5.6.0-qingying/mobile-arm64_v8a.apk"
+    }
+  },
+  "notes": "My 轻影定制版：独立包名 com.qingying.tv、webhtv 仓库内专用升级通道。"
+}
